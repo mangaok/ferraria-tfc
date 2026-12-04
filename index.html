@@ -819,7 +819,7 @@ en:{sub:'Alloy and batch calculator for TerraFirmaCraft',s1:'Alloy',s1h:'What yo
  ingotsOf:'{a} ingots',batches:n=>n===1?'in 1 batch':`in ${n} batches`,totalMb:'{v} mB of alloy',limit:'Limit: {m}',noWaste:'All of it becomes ingots',waste:'{v} mB stays in the vessel',
  errMissing:'No {m} in stock yet. Add at least one item.',errNone:'This stock cannot make even 1 ingot inside the recipe. What is missing is {m}.',errCap:'The container must hold at least 1 ingot.',
  tooMany:'You cannot reach {t}. The most this stock makes is {m}, and the plan below uses that.',looseW:'To get the maximum, one batch sits below the margin you asked for (still inside the recipe).',
- levas:'Batches',levasH:'Do them in order. Whatever stays in the vessel after pouring goes into the next batch.',batch:'Batch {n}',pour:'Cast',pourW:'ingots',ingW:'ingots',inVes:'Already in vessel',total:'Total',stays:'Stays in vessel',
+ levas:'Batches',levasH:'Do them in order. Whatever stays in the vessel after casting goes into the next batch.',batch:'Batch {n}',pour:'Cast',pourW:'ingots',ingW:'ingots',inVes:'Already in vessel',total:'Total',stays:'Stays in vessel',
  left:'Stock left over',leftNone:'You use everything you entered.',copy:'Copy plan',copied:'Copied!',calc:'Calculating…',enterStock:'Enter your stock to see the plan.',
  foot1:'Fan project, not affiliated with the TerraFirmaCraft or TerraFirmaGreg teams or with Mojang.',foot2:'Alloys: TFC 1.20.1 Field Guide and the TFG wiki. Anvil rules: community table. Your data stays in your browser.',
  home:'Home',navForge:'Forge',supNav:'Support',supLineT:'Found a bug or have an idea?',supLineH:'Send your feedback and help improve the Smithy.',supOpen:'Support',supTitle:'Support',supSub:'Feedback, bugs and ideas to improve the site',footSup:'Support and feedback',
@@ -840,7 +840,7 @@ en:{sub:'Alloy and batch calculator for TerraFirmaCraft',s1:'Alloy',s1h:'What yo
   forge:[['Pick the alloy','Bronze, bismuth bronze, black bronze or brass. The ranges show how much of each metal the recipe accepts.'],
    ['Set the container','The small vessel holds 3024 mB. Also check how many mB an ingot has in your game: 100 in TFC, 144 in TFG.'],
    ['Enter your stock','For each metal, add ingots, dust, small or tiny piles. Type how many mB each melts into, which changes from ore to ore, and how many you have.'],
-   ['Follow the batches in order','Add the batch items, melt them and pour the ingots shown. Whatever stays in the vessel goes into the next batch.'],
+   ['Follow the batches in order','Add the batch items, melt them and cast the ingots shown. Whatever stays in the vessel goes into the next batch.'],
    ['See what is missing','The red line shows which metals stop you from making more ingots and how many mB of each you need.']],
   anvil:[['Open the anvil','Put the heated metal in. The green arrow shows where it is; the red one, where it must go. The bar runs from 0 to 149.'],
    ['Type the positions','Enter both numbers in the Green and Red fields.'],
@@ -1184,16 +1184,16 @@ function renderEditor(){
     <h3>${t.edColor}</h3>${swatches(ED.c,'al')}
     <h3>${t.edComps}</h3><div class="crow2 chd"><span></span><span></span><span>${t.minL}</span><span>${t.maxL}</span><span></span></div>${comps}${nm}
     ${mets?`<h3>${t.myMetals}</h3><div class="mets">${mets}</div>`:''}
-    ${ED.err?`<p class="merr">${ED.err}</p>`:''}
+    ${ED.err?`<p class="merr">${t[ED.err]||ED.err}</p>`:''}
     <div class="mbtns"><button type="button" class="btn ok" id="edSave">${t.save}</button><button type="button" class="btn" id="edCancel">${t.cancel}</button>${ED.id?`<button type="button" class="btn del" id="edDel">${ED.del?t.delSure:t.delAlloy}</button>`:''}</div>`;
 }
 function saveEditor(){
   const t=T(),c=ED.comps.map(x=>({m:x.m,lo:+x.lo,hi:+x.hi}));
   let err='';
-  if(!ED.n.trim())err=t.errName;
-  else if(c.length<2||new Set(c.map(x=>x.m)).size!==c.length)err=t.errComps;
-  else if(c.some(x=>!(x.lo>=0&&x.hi<=100&&x.lo<=x.hi)))err=t.errRange;
-  else if(c.reduce((a,x)=>a+x.lo,0)>100||c.reduce((a,x)=>a+x.hi,0)<100)err=t.errSum;
+  if(!ED.n.trim())err='errName';
+  else if(c.length<2||new Set(c.map(x=>x.m)).size!==c.length)err='errComps';
+  else if(c.some(x=>!(x.lo>=0&&x.hi<=100&&x.lo<=x.hi)))err='errRange';
+  else if(c.reduce((a,x)=>a+x.lo,0)>100||c.reduce((a,x)=>a+x.hi,0)<100)err='errSum';
   if(err){ED.err=err;renderEditor();return}
   const id=ED.id||('ca_'+Date.now().toString(36));
   S.ca[id]={n:ED.n.trim(),c:ED.c,comps:Object.fromEntries(c.map(x=>[x.m,[x.lo,x.hi]]))};
@@ -1210,7 +1210,7 @@ document.addEventListener('click',e=>{
   if(b.id==='addComp'){const free=metalOpts().find(m=>!ED.comps.some(c=>c.m===m))||'copper';ED.comps.push({m:free,lo:10,hi:20});renderEditor();return}
   if(b.id==='newMetal'){ED.nm={n:'',c:SWATCH[(Object.keys(S.cm||{}).length*7+9)%SWATCH.length]};renderEditor();setTimeout(()=>{const f=$('nmName');if(f)f.focus()},20);return}
   if(b.id==='nmCancel'){ED.nm=null;renderEditor();return}
-  if(b.id==='nmCreate'){if(!ED.nm.n.trim()){ED.err=T().errMName;renderEditor();return}const id='cm_'+Date.now().toString(36);S.cm[id]={n:ED.nm.n.trim(),c:ED.nm.c};ED.comps.push({m:id,lo:10,hi:20});ED.nm=null;ED.err='';save();renderEditor();return}
+  if(b.id==='nmCreate'){if(!ED.nm.n.trim()){ED.err='errMName';renderEditor();return}const id='cm_'+Date.now().toString(36);S.cm[id]={n:ED.nm.n.trim(),c:ED.nm.c};ED.comps.push({m:id,lo:10,hi:20});ED.nm=null;ED.err='';save();renderEditor();return}
   if(b.id==='edSave'){saveEditor();return}
   if(b.id==='edCancel'){closeEditor();return}
   if(b.id==='edDel'){if(!ED.del){ED.del=true;renderEditor();return}const id=ED.id;delete S.ca[id];delete S.ranges[S.profile+':'+id];S.alloy[S.profile]='bismuth_bronze';save();closeEditor();alloys();inventory();compute();return}
@@ -1264,20 +1264,25 @@ function supportUI(){
   const t=T();
   $('fbType').innerHTML=Object.keys(t.fbTypes).map(k=>`<button type="button" class="btn" data-fbt="${k}" aria-pressed="${FB.type===k}">${t.fbTypes[k]}</button>`).join('');
   $('fbArea').innerHTML=Object.keys(t.fbAreas).map(k=>`<button type="button" class="btn" data-fba="${k}" aria-pressed="${FB.area===k}">${t.fbAreas[k]}</button>`).join('');
-  $('fbDevInfo').textContent=devInfo();
+  $('fbDevInfo').textContent=devInfo();fbStatusRender();
   const ic={bug:artAct('hit_h'),idea:art('t:custom'),praise:artM('ingot',mCol('gold'))};
   $('tips').innerHTML=t.tips.map(([k,x])=>`<div class="tip"><span class="slot">${ic[k]}</span><span>${x}</span></div>`).join('');
   $('supArt').innerHTML=art('s:anvil_scene');
 }
 function fbText(){const t=T(),nick=$('fbNick').value.trim(),ct=$('fbContact').value.trim();return`[${t.fbTypes[FB.type]} · ${t.fbAreas[FB.area]}]\n${$('fbMsg').value.trim()}\n\n${nick?'Nick: '+nick+'\n':''}${ct?(S.lang==='pt'?'Contato: ':'Contact: ')+ct+'\n':''}${$('fbDev').checked?devInfo():''}`}
-function fbFallback(msg){const t=T();$('fbStatus').innerHTML=`<div class="fbfail">${msg}<textarea readonly id="fbCopyTxt">${esc(fbText())}</textarea><div class="mbtns" style="margin-top:8px"><button type="button" class="btn sm" id="fbCopy">${t.fbCopy}</button></div></div>`}
+let FBS=null;
+function fbStatusRender(){const t=T(),el=$('fbStatus');if(!FBS){el.innerHTML='';return}
+  if(FBS==='ok'){el.innerHTML=`<div class="fbok">${t.fbOk}</div>`;return}
+  if(FBS==='short'||FBS==='wait'){el.innerHTML=`<div class="fbfail">${FBS==='short'?t.fbErrMsg:t.fbWait}</div>`;return}
+  el.innerHTML=`<div class="fbfail">${FBS==='nokey'?t.fbNoKey:t.fbFail}<textarea readonly id="fbCopyTxt">${esc(fbText())}</textarea><div class="mbtns" style="margin-top:8px"><button type="button" class="btn sm" id="fbCopy">${t.fbCopy}</button></div></div>`}
+function fbFallback(k){FBS=k;fbStatusRender()}
 async function fbSubmit(){
   const t=T(),msg=$('fbMsg').value.trim();
-  if(msg.replace(/\s/g,'').length<10){$('fbStatus').innerHTML=`<div class="fbfail">${t.fbErrMsg}</div>`;$('fbMsg').focus();return}
+  if(msg.replace(/\s/g,'').length<10){FBS='short';fbStatusRender();$('fbMsg').focus();return}
   if($('fbBot').value)return;
   let last=0;try{last=+sessionStorage.getItem('fbLast')||0}catch(e){}
-  if(Date.now()-last<60000){$('fbStatus').innerHTML=`<div class="fbfail">${t.fbWait}</div>`;return}
-  if(!FEEDBACK_KEY){fbFallback(t.fbNoKey);return}
+  if(Date.now()-last<60000){FBS='wait';fbStatusRender();return}
+  if(!FEEDBACK_KEY){fbFallback('nokey');return}
   const btn=$('fbSend');btn.disabled=true;btn.textContent=t.fbSending;
   const contact=$('fbContact').value.trim(),body={access_key:FEEDBACK_KEY,subject:`[Ferraria] ${t.fbTypes[FB.type]} · ${t.fbAreas[FB.area]}`,from_name:'Ferraria TFC',name:$('fbNick').value.trim()||'Anônimo',message:msg,tipo:t.fbTypes[FB.type],area:t.fbAreas[FB.area],contato:contact||'-',aparelho:$('fbDev').checked?devInfo():'-',botcheck:''};
   if(/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(contact))body.email=contact;
@@ -1285,9 +1290,9 @@ async function fbSubmit(){
     const ctl=new AbortController();const tm=setTimeout(()=>ctl.abort(),15000);
     const r=await fetch('https://api.web3forms.com/submit',{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify(body),signal:ctl.signal});
     clearTimeout(tm);const j=await r.json().catch(()=>({}));
-    if(r.ok&&j.success){try{sessionStorage.setItem('fbLast',Date.now())}catch(e){}$('fbStatus').innerHTML=`<div class="fbok">${t.fbOk}</div>`;$('fbMsg').value='';$('fbCount').textContent='0 / 2000'}
-    else fbFallback(t.fbFail);
-  }catch(e){fbFallback(t.fbFail)}
+    if(r.ok&&j.success){try{sessionStorage.setItem('fbLast',Date.now())}catch(e){}FBS='ok';fbStatusRender();$('fbMsg').value='';$('fbCount').textContent='0 / 2000'}
+    else fbFallback('fail');
+  }catch(e){fbFallback('fail')}
   btn.disabled=false;btn.textContent=t.fbSend;
 }
 document.addEventListener('submit',e=>{if(e.target.id==='fbForm'){e.preventDefault();fbSubmit()}});
@@ -1328,7 +1333,7 @@ function anvilInputs(){
   const rules=anvilRules(),lbl=[t.rule3,t.rule2,t.rule1];
   $('rules').innerHTML=rules.map((r,i)=>`<div class="rs"><span class="k">${lbl[i]}</span><span class="v">${slotA(r)}${actName(r)}</span>${(a.recipe==='custom'||myTool(a.recipe))?`<select data-rule="${i}" aria-label="${lbl[i]}">${RULE_OPTS.map(o=>`<option value="${o}"${o===r?' selected':''}>${actName(o)}</option>`).join('')}</select>`:''}</div>`).join('');
   const mt=myTool(a.recipe);
-  $('tsave').innerHTML=a.recipe==='custom'?`<div class="tsave"><input type="text" id="tName" maxlength="30" placeholder="${t.tNamePh}" aria-label="${t.tNamePh}"><button class="btn ok" id="tSave">${t.tSave}</button></div>${tErr?`<p class="merr">${tErr}</p>`:''}<p class="hint" style="margin:6px 0 0">${t.tSavedH}</p>`
+  $('tsave').innerHTML=a.recipe==='custom'?`<div class="tsave"><input type="text" id="tName" maxlength="30" placeholder="${t.tNamePh}" aria-label="${t.tNamePh}"><button class="btn ok" id="tSave">${t.tSave}</button></div>${tErr?`<p class="merr">${t[tErr]}</p>`:''}<p class="hint" style="margin:6px 0 0">${t.tSavedH}</p>`
     :mt?`<div class="tsave"><input type="text" id="tRename" maxlength="30" value="${esc(mt.n)}" aria-label="${t.tNamePh}"><button class="btn del" id="tDel">${tDelArm?t.tDelSure:t.tDel}</button></div><p class="hint" style="margin:6px 0 0">${t.tAuto}</p>`:'';
   $('alegend').innerHTML=`<span><i style="background:#5fd35a"></i>${t.lgG}</span><span><i style="background:#ee5a4a"></i>${t.lgR}</span><span><i style="background:#ffff55"></i>${t.lgP}</span>`;
   anvilRef();
@@ -1406,7 +1411,7 @@ document.addEventListener('click',e=>{
   if(b.dataset.ing){S.ingot[S.profile]=+b.dataset.ing;$('ing').value=b.dataset.ing;schedule();return}
   if(b.id==='modeBtn'){S.mode=document.documentElement.dataset.mode==='dark'?'light':'dark';save();applyMode();return}
   if(b.dataset.tool){S.anvil.recipe=b.dataset.tool;tDelArm=false;tErr='';save();anvilInputs();anvilCompute();return}
-  if(b.id==='tSave'){const n=($('tName').value||'').trim();if(!n){tErr=T().tErrName;anvilInputs();$('tName').focus();return}const id='my_'+Date.now().toString(36);myTools().push({id,n,rules:S.anvil.custom.slice()});S.anvil.recipe=id;tErr='';save();anvilInputs();anvilCompute();return}
+  if(b.id==='tSave'){const n=($('tName').value||'').trim();if(!n){tErr='tErrName';anvilInputs();$('tName').focus();return}const id='my_'+Date.now().toString(36);myTools().push({id,n,rules:S.anvil.custom.slice()});S.anvil.recipe=id;tErr='';save();anvilInputs();anvilCompute();return}
   if(b.id==='tDel'){if(!tDelArm){tDelArm=true;anvilInputs();return}S.anvil.mine=myTools().filter(x=>x.id!==S.anvil.recipe);S.anvil.recipe='axe';tDelArm=false;save();anvilInputs();anvilCompute();return}
   if(b.dataset.near){S.anvil.r=+b.dataset.near;save();$('aR').value=S.anvil.r;anvilCompute();return}
   if(b.id==='aCopy'){const txt=anvilText(),done=()=>{b.textContent=T().copied;setTimeout(()=>{b.textContent=T().copy},1600)};
